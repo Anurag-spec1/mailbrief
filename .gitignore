@@ -1,0 +1,11 @@
+/mailbrief
+/dist/
+*.test
+*.out
+credentials.json
+token.json
+.env
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
