@@ -2,6 +2,7 @@ package gmail
 
 import (
 	"context"
+	"net/http"
 
 	"google.golang.org/api/gmail/v1"
 	"google.golang.org/api/option"
