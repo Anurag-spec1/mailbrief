@@ -62,7 +62,53 @@ func summarizeCmd() *cobra.Command {
 		Use:   "summarize",
 		Short: "Create an inbox briefing",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cmd.Printf("Would summarize emails since %s, unread=%v, limit=%d\n", since, unread, limit)
+			cfg := config.Load()
+
+			auth := gmail.NewAuthenticator(
+				cfg.CredentialsPath,
+				cfg.TokenPath,
+			)
+
+			httpClient, err := auth.Client(cmd.Context())
+			if err != nil {
+				return err
+			}
+
+			mailClient, err := gmail.NewClient(cmd.Context(), httpClient)
+			if err != nil {
+				return fmt.Errorf("could not create Gmail client: %w", err)
+			}
+
+			query := ""
+
+			if unread {
+				query = "is:unread"
+			}
+
+			_ = since
+
+			messages, err := mailClient.ListUnreadMessages(cmd.Context(), limit)
+
+			fmt.Println(query)
+			
+			if err != nil {
+				return err
+			}
+
+			if len(messages) == 0 {
+				cmd.Println("No unread messages found.")
+				return nil
+			}
+
+			cmd.Printf("Found %d unread messages:\n\n", len(messages))
+
+			for i, message := range messages {
+				cmd.Printf("%d. %s\n", i+1, message.Subject)
+				cmd.Printf("   From: %s\n", message.From)
+				cmd.Printf("   Date: %s\n", message.Date.Format("2 Jan 2006, 3:04 PM"))
+				cmd.Printf("   Snippet: %s\n\n", message.Snippet)
+			}
+
 			return nil
 		},
 	}
