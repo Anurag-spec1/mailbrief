@@ -1,6 +1,9 @@
 package cli
 
 import (
+	"fmt"
+	"github.com/Anurag-spec1/mailbrief/internal/config"
+	"github.com/Anurag-spec1/mailbrief/internal/gmail"
 	"github.com/spf13/cobra"
 )
 
@@ -24,7 +27,25 @@ func loginCmd() *cobra.Command {
 		Use:   "login",
 		Short: "Authenticate with Gmail",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cmd.Println("Gmail login will be implemented next.")
+			cfg := config.Load()
+
+			auth := gmail.NewAuthenticator(
+				cfg.CredentialsPath,
+				cfg.TokenPath,
+			)
+
+			httpClient, err := auth.Client(cmd.Context())
+			if err != nil {
+				return err
+			}
+
+			if httpClient == nil {
+				return fmt.Errorf("could not create Gmail HTTP client")
+			}
+
+			cmd.Println("✅ Successfully authenticated with Gmail.")
+			cmd.Printf("Token saved to: %s\n", cfg.TokenPath)
+
 			return nil
 		},
 	}

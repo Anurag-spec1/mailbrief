@@ -1,4 +1,4 @@
-module github.com/yourusername/mailbrief
+module github.com/Anurag-spec1/mailbrief
 
 go 1.26.0
 

@@ -8,7 +8,7 @@ import (
 type Config struct {
 	CredentialsPath string
 	TokenPath       string
- DatabasePath    string
+ 	DatabasePath    string
 	Model           string
 	MaxMessages     int
 }
